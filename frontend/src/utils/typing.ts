@@ -24,3 +24,25 @@ export function computeStats(
     progress: passage.length === 0 ? 0 : Math.min(typed.length / passage.length, 1),
   }
 }
+
+export interface WordStatus {
+  word: string
+  status: 'done' | 'wrong' | 'active' | 'upcoming'
+}
+
+// Splits "The quick fox" into ["The ", "quick ", "fox"]
+const WORD_PATTERN = /\S+\s*/g
+
+export function getWordStatuses(passage: string, typed: string): WordStatus[] {
+  const words = passage.match(WORD_PATTERN) ?? []
+  let offset = 0
+  return words.map((word): WordStatus => {
+    const start = offset
+    const end = offset + word.length
+    offset = end
+    if (typed.length <= start) return { word, status: 'upcoming' }
+    if (typed.length < end) return { word, status: 'active' }
+    const typedWord = typed.slice(start, end)
+    return { word, status: typedWord === word ? 'done' : 'wrong' }
+  })
+}
