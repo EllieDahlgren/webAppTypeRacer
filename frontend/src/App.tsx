@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import PassageDisplay from './components/PassageDisplay'
-import RaceBars from './components/RaceBars'
+import RaceTrack from './components/RaceTrack'
 import TypingInput from './components/TypingInput'
 import { useBots } from './hooks/useBots'
 import { useTypingGame } from './hooks/useTypingGame'
@@ -24,7 +24,7 @@ export default function App() {
   return (
     <main style={{ padding: '2rem', textAlign: 'center' }}>
       <h1>Typeracer Arena</h1>
-      <RaceBars players={players} />
+      <RaceTrack players={players} />
       <PassageDisplay passage={SAMPLE} states={states} />
       <TypingInput value={typed} onChange={setTyped} disabled={finished} />
       <p aria-live="polite">
