@@ -1,15 +1,22 @@
 import { useMemo } from 'react'
 import PassageDisplay from './components/PassageDisplay'
+import RaceBars from './components/RaceBars'
 import TypingInput from './components/TypingInput'
+import { useBots } from './hooks/useBots'
 import { useTypingGame } from './hooks/useTypingGame'
+import type { Player } from './types/typing'
 import { getWordStatuses } from './utils/typing'
-import ProgressBar from './components/ProgressBar'
 
 const SAMPLE =
   'The quick brown fox jumps over the lazy dog while the sun sets slowly behind the hills.'
 
 export default function App() {
-  const { typed, setTyped, states, stats, finished, reset } = useTypingGame(SAMPLE)
+  const { typed, setTyped, states, stats, finished, started, reset } = useTypingGame(SAMPLE)
+  const bots = useBots(SAMPLE.length, started && !finished)
+
+  const me: Player = { id: 'me', name: 'You', progress: stats.progress, wpm: stats.wpm }
+  const players = [me, ...bots]
+
   const words = useMemo(() => getWordStatuses(SAMPLE, typed), [typed])
   const doneWords = words.filter((w) => w.status === 'done').length
   const wrongWords = words.filter((w) => w.status === 'wrong').length
@@ -17,7 +24,7 @@ export default function App() {
   return (
     <main style={{ padding: '2rem', textAlign: 'center' }}>
       <h1>Typeracer Arena</h1>
-      <ProgressBar label="You" progress={stats.progress} />
+      <RaceBars players={players} />
       <PassageDisplay passage={SAMPLE} states={states} />
       <TypingInput value={typed} onChange={setTyped} disabled={finished} />
       <p aria-live="polite">
