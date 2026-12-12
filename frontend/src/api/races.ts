@@ -36,3 +36,8 @@ export async function fetchLeaderboard(): Promise<Paginated<LeaderboardEntry>> {
   const { data } = await api.get<Paginated<LeaderboardEntry>>('/leaderboard/')
   return data
 }
+
+export async function fetchWsTicket(): Promise<string> {
+  const { data } = await api.post<{ ticket: string }>('/ws-ticket/')
+  return data.ticket
+}

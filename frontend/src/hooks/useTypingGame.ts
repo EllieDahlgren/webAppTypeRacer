@@ -17,7 +17,7 @@ export function useTypingGame(passage: string): UseTypingGame {
   const [startTime, setStartTime] = useState<number | null>(null)
   const [now, setNow] = useState<number>(() => Date.now())
 
-  const finished = typed.length >= passage.length
+const finished = typed === passage
 
   useEffect(() => {
     if (startTime === null || finished) return
