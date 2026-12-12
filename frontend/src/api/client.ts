@@ -1,5 +1,6 @@
 import axios from 'axios'
 import type { InternalAxiosRequestConfig } from 'axios'
+import { useToastStore } from '../store/toastStore'
 
 const API_URL = import.meta.env.VITE_API_URL as string
 
@@ -31,6 +32,14 @@ interface RetriableConfig extends InternalAxiosRequestConfig {
   _retried?: boolean
 }
 
+function notifyIfServerProblem(error: unknown): void {
+  if (!axios.isAxiosError(error)) return
+  const { show } = useToastStore.getState()
+  if (!error.response) show('Cannot reach the server.')
+  else if (error.response.status === 403) show('You are not allowed to do that.')
+  else if (error.response.status >= 500) show('The server had a problem. Try again shortly.')
+}
+
 api.interceptors.response.use(
   (response) => response,
   async (error: unknown) => {
@@ -51,6 +60,8 @@ api.interceptors.response.use(
         }
       }
     }
+
+    notifyIfServerProblem(error)
     throw error
   },
 )

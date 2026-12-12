@@ -21,7 +21,7 @@ class AuthTests(APITestCase):
     def test_register_rejects_weak_password(self):
         response = self.register(password="123")
         self.assertEqual(response.status_code, 400)
-        self.assertIn("password", response.data)
+        self.assertIn("password", response.data["details"])
 
     def test_login_returns_tokens(self):
         self.register()
@@ -45,3 +45,8 @@ class AuthTests(APITestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["username"], "bob")
         self.assertEqual(response.data["avatar"], "car-1")
+
+    def test_errors_use_standard_shape(self):
+        response = self.client.get("/api/me/")
+        self.assertEqual(response.status_code, 401)
+        self.assertEqual(set(response.data), {"code", "message", "details"})
