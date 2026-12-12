@@ -1,4 +1,5 @@
 import secrets
+
 from django.core.cache import cache
 from rest_framework import generics
 from rest_framework.permissions import AllowAny
@@ -18,6 +19,7 @@ class MeView(APIView):
     def get(self, request):
         Profile.objects.get_or_create(user=request.user)
         return Response(MeSerializer(request.user).data)
+
 
 class WsTicketView(APIView):
     def post(self, request):

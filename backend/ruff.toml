@@ -1,0 +1,4 @@
+extend-exclude = [".venv", "**/migrations"]
+
+[lint]
+ignore = ["RUF012", "BLE001", "SIM117"]

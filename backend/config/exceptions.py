@@ -14,7 +14,11 @@ def api_exception_handler(exc, context):
         # Unexpected crash: log the traceback in the terminal, return clean JSON
         logger.exception("Unhandled API error", exc_info=exc)
         return Response(
-            {"code": "server_error", "message": "Something went wrong on the server.", "details": {}},
+            {
+                "code": "server_error",
+                "message": "Something went wrong on the server.",
+                "details": {},
+            },
             status=500,
         )
 

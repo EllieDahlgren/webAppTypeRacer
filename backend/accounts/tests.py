@@ -8,7 +8,11 @@ class AuthTests(APITestCase):
     def register(self, username="alice", password=GOOD_PASSWORD):
         return self.client.post(
             "/api/auth/register/",
-            {"username": username, "email": f"{username}@example.com", "password": password},
+            {
+                "username": username,
+                "email": f"{username}@example.com",
+                "password": password,
+            },
             format="json",
         )
 

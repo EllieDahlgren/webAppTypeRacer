@@ -1,10 +1,11 @@
 from datetime import datetime, timedelta
 
-from accounts.models import Profile
 from channels.db import database_sync_to_async
 from channels.generic.websocket import AsyncJsonWebsocketConsumer
 from django.db import transaction
 from django.utils import timezone
+
+from accounts.models import Profile
 
 from .engine import compute_progress
 from .models import Race, RaceResult
@@ -53,12 +54,20 @@ class RaceConsumer(AsyncJsonWebsocketConsumer):
                 "started_at": self.started_at.isoformat() if self.started_at else None,
             }
         )
-        await self.broadcast({"type": "joined", "user_id": self.user.id, "username": self.user.username})
+        await self.broadcast(
+            {"type": "joined", "user_id": self.user.id, "username": self.user.username}
+        )
 
     async def disconnect(self, code):
         if self.joined_group:
             await self.channel_layer.group_discard(self.group, self.channel_name)
-            await self.broadcast({"type": "left", "user_id": self.user.id, "username": self.user.username})
+            await self.broadcast(
+                {
+                    "type": "left",
+                    "user_id": self.user.id,
+                    "username": self.user.username,
+                }
+            )
 
     async def receive_json(self, content, **kwargs):
         try:
@@ -75,7 +84,9 @@ class RaceConsumer(AsyncJsonWebsocketConsumer):
     async def handle_start(self):
         code, started_at = await self.mark_running()
         if code == "forbidden":
-            await self.send_error("forbidden", "Only the player who created the race can start it.")
+            await self.send_error(
+                "forbidden", "Only the player who created the race can start it."
+            )
         elif code == "already_started":
             await self.send_error("already_started", "This race has already started.")
         else:
@@ -105,7 +116,12 @@ class RaceConsumer(AsyncJsonWebsocketConsumer):
         elapsed = (timezone.now() - self.started_at).total_seconds()
         stats = compute_progress(self.passage, typed, elapsed)
         await self.broadcast(
-            {"type": "progress", "user_id": self.user.id, "username": self.user.username, **stats}
+            {
+                "type": "progress",
+                "user_id": self.user.id,
+                "username": self.user.username,
+                **stats,
+            }
         )
 
         if stats["finished"]:
@@ -128,7 +144,9 @@ class RaceConsumer(AsyncJsonWebsocketConsumer):
 
     # ---- helpers ----
     async def broadcast(self, payload):
-        await self.channel_layer.group_send(self.group, {"type": "race.message", "payload": payload})
+        await self.channel_layer.group_send(
+            self.group, {"type": "race.message", "payload": payload}
+        )
 
     async def send_error(self, code, message):
         await self.send_json({"type": "error", "code": code, "message": message})
@@ -141,7 +159,11 @@ class RaceConsumer(AsyncJsonWebsocketConsumer):
         self.status = Race.Status.RUNNING
         self.started_at = datetime.fromisoformat(event["started_at"])
         await self.send_json(
-            {"type": "start", "started_at": event["started_at"], "countdown": event["countdown"]}
+            {
+                "type": "start",
+                "started_at": event["started_at"],
+                "countdown": event["countdown"],
+            }
         )
 
     async def race_over(self, event):
@@ -183,10 +205,15 @@ class RaceConsumer(AsyncJsonWebsocketConsumer):
     def save_result(self, wpm, accuracy):
         with transaction.atomic():
             race = Race.objects.select_for_update().get(pk=self.race_id)
-            result = RaceResult.objects.select_for_update().get(race=race, user=self.user)
+            result = RaceResult.objects.select_for_update().get(
+                race=race, user=self.user
+            )
             if result.finished_at is not None:
                 return None  # already saved
-            place = RaceResult.objects.filter(race=race, finished_at__isnull=False).count() + 1
+            place = (
+                RaceResult.objects.filter(race=race, finished_at__isnull=False).count()
+                + 1
+            )
 
             result.wpm = wpm
             result.accuracy = accuracy
@@ -198,7 +225,9 @@ class RaceConsumer(AsyncJsonWebsocketConsumer):
                 profile.best_wpm = wpm
                 profile.save(update_fields=["best_wpm"])
 
-            all_done = not RaceResult.objects.filter(race=race, finished_at__isnull=True).exists()
+            all_done = not RaceResult.objects.filter(
+                race=race, finished_at__isnull=True
+            ).exists()
             if all_done:
                 race.status = Race.Status.FINISHED
                 race.save(update_fields=["status"])

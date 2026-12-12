@@ -30,8 +30,17 @@ class RaceSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Race
-        fields = ("id", "status", "started_at", "created_at", "passage", "passage_id", "results")
+        fields = (
+            "id",
+            "status",
+            "started_at",
+            "created_at",
+            "passage",
+            "passage_id",
+            "results",
+        )
         read_only_fields = ("status", "started_at", "created_at")
+
 
 class LeaderboardEntrySerializer(serializers.Serializer):
     username = serializers.CharField()

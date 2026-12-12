@@ -8,7 +8,9 @@ from .models import Passage, Race, RaceResult
 class RaceApiTests(APITestCase):
     def setUp(self):
         self.passage = Passage.objects.create(text="The quick brown fox.", difficulty=1)
-        self.alice = User.objects.create_user("alice", "alice@example.com", "Str0ngPass!234")
+        self.alice = User.objects.create_user(
+            "alice", "alice@example.com", "Str0ngPass!234"
+        )
         self.bob = User.objects.create_user("bob", "bob@example.com", "Str0ngPass!234")
 
     def test_races_require_login(self):
@@ -48,24 +50,29 @@ class RaceApiTests(APITestCase):
 class ConstraintTests(APITestCase):
     def setUp(self):
         self.passage = Passage.objects.create(text="Hello there.")
-        self.user = User.objects.create_user("carol", "carol@example.com", "Str0ngPass!234")
+        self.user = User.objects.create_user(
+            "carol", "carol@example.com", "Str0ngPass!234"
+        )
         self.race = Race.objects.create(passage=self.passage)
 
     def test_negative_wpm_is_rejected(self):
         with self.assertRaises(IntegrityError):
             with transaction.atomic():
-                RaceResult.objects.create(race=self.race, user=self.user, wpm=-5, accuracy=90)
+                RaceResult.objects.create(
+                    race=self.race, user=self.user, wpm=-5, accuracy=90
+                )
 
     def test_accuracy_over_100_is_rejected(self):
         with self.assertRaises(IntegrityError):
             with transaction.atomic():
-                RaceResult.objects.create(race=self.race, user=self.user, wpm=50, accuracy=150)
+                RaceResult.objects.create(
+                    race=self.race, user=self.user, wpm=50, accuracy=150
+                )
 
     def test_same_user_cannot_join_race_twice(self):
         RaceResult.objects.create(race=self.race, user=self.user)
-        with self.assertRaises(IntegrityError):
-            with transaction.atomic():
-                RaceResult.objects.create(race=self.race, user=self.user)
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            RaceResult.objects.create(race=self.race, user=self.user)
 
 
 class LeaderboardTests(APITestCase):

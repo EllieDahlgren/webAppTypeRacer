@@ -3,8 +3,6 @@ from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 from rest_framework.validators import UniqueValidator
 
-from .models import Profile
-
 
 class RegisterSerializer(serializers.ModelSerializer):
     email = serializers.EmailField(

@@ -1,12 +1,14 @@
 from django.contrib.auth.models import User
 from django.db import models
 
+
 class Passage(models.Model):
     text = models.TextField()
     difficulty = models.PositiveSmallIntegerField(default=1)
 
     def __str__(self):
         return self.text[:50]
+
 
 class Race(models.Model):
     class Status(models.TextChoices):
@@ -15,13 +17,16 @@ class Race(models.Model):
         FINISHED = "finished", "Finished"
 
     passage = models.ForeignKey(Passage, on_delete=models.PROTECT)
-    status = models.CharField(max_length=10, choices=Status.choices, default=Status.WAITING)
+    status = models.CharField(
+        max_length=10, choices=Status.choices, default=Status.WAITING
+    )
     started_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     players = models.ManyToManyField(User, through="RaceResult", related_name="races")
 
     def __str__(self):
         return f"Race {self.id} ({self.status})"
+
 
 class RaceResult(models.Model):
     race = models.ForeignKey(Race, on_delete=models.CASCADE, related_name="results")
@@ -32,8 +37,12 @@ class RaceResult(models.Model):
 
     class Meta:
         constraints = [
-            models.UniqueConstraint(fields=["race", "user"], name="one_result_per_user_race"),
-            models.CheckConstraint(condition=models.Q(wpm__gte=0), name="wpm_not_negative"),
+            models.UniqueConstraint(
+                fields=["race", "user"], name="one_result_per_user_race"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(wpm__gte=0), name="wpm_not_negative"
+            ),
             models.CheckConstraint(
                 condition=models.Q(accuracy__gte=0, accuracy__lte=100),
                 name="accuracy_between_0_and_100",

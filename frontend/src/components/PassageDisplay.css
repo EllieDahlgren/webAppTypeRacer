@@ -1,5 +1,5 @@
 .passage {
-  font-family: 'Courier New', monospace;
+  font-family: "Courier New", monospace;
   font-size: 1.5rem;
   line-height: 1.8;
   max-width: 800px;
@@ -7,7 +7,17 @@
   text-align: left;
   user-select: none;
 }
-.char.pending { color: #888; }
-.char.correct { color: #2e9e4f; }
-.char.incorrect { color: #fff; background: #d64545; }
-.char.current { border-bottom: 3px solid #4a7cff; color: #888; }
+.char.pending {
+  color: #888;
+}
+.char.correct {
+  color: #2e9e4f;
+}
+.char.incorrect {
+  color: #fff;
+  background: #d64545;
+}
+.char.current {
+  border-bottom: 3px solid #4a7cff;
+  color: #888;
+}

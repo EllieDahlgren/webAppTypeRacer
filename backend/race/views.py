@@ -1,13 +1,14 @@
 from django.db import transaction
+from django.db.models import Count, F, Max
 from rest_framework import mixins, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
-from rest_framework.response import Response
-from django.db.models import Count, F, Max
 from rest_framework.generics import ListAPIView
+from rest_framework.response import Response
 
 from .models import Passage, Race, RaceResult
 from .serializers import LeaderboardEntrySerializer, PassageSerializer, RaceSerializer
+
 
 class PassageViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Passage.objects.all()
@@ -31,9 +32,14 @@ class RaceViewSet(
         )
 
     def perform_create(self, serializer):
-        passage = serializer.validated_data.get("passage") or Passage.objects.order_by("?").first()
+        passage = (
+            serializer.validated_data.get("passage")
+            or Passage.objects.order_by("?").first()
+        )
         if passage is None:
-            raise ValidationError({"detail": "No passages exist yet. Run seed_passages."})
+            raise ValidationError(
+                {"detail": "No passages exist yet. Run seed_passages."}
+            )
         with transaction.atomic():
             race = serializer.save(passage=passage)
             RaceResult.objects.create(race=race, user=self.request.user)

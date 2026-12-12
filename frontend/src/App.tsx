@@ -1,21 +1,21 @@
-import { useEffect } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
-import ErrorBoundary from './components/ErrorBoundary'
-import ProtectedRoute from './components/ProtectedRoute'
-import ToastContainer from './components/ToastContainer'
-import LeaderboardPage from './pages/LeaderboardPage'
-import LobbyPage from './pages/LobbyPage'
-import LoginPage from './pages/LoginPage'
-import RacePage from './pages/RacePage'
-import RegisterPage from './pages/RegisterPage'
-import { useAuthStore } from './store/authStore'
+import { useEffect } from "react";
+import { Navigate, Route, Routes } from "react-router-dom";
+import ErrorBoundary from "./components/ErrorBoundary";
+import ProtectedRoute from "./components/ProtectedRoute";
+import ToastContainer from "./components/ToastContainer";
+import LeaderboardPage from "./pages/LeaderboardPage";
+import LobbyPage from "./pages/LobbyPage";
+import LoginPage from "./pages/LoginPage";
+import RacePage from "./pages/RacePage";
+import RegisterPage from "./pages/RegisterPage";
+import { useAuthStore } from "./store/authStore";
 
 export default function App() {
-  const loadUser = useAuthStore((s) => s.loadUser)
+  const loadUser = useAuthStore((s) => s.loadUser);
 
   useEffect(() => {
-    void loadUser()
-  }, [loadUser])
+    void loadUser();
+  }, [loadUser]);
 
   return (
     <>
@@ -38,5 +38,5 @@ export default function App() {
       </Routes>
       <ToastContainer />
     </>
-  )
+  );
 }

@@ -18,7 +18,9 @@ class RaceConsumerTests(TransactionTestCase):
         self.alice = User.objects.create_user("alice", "alice@example.com", PASSWORD)
         self.bob = User.objects.create_user("bob", "bob@example.com", PASSWORD)
         self.race = Race.objects.create(passage=self.passage)
-        RaceResult.objects.create(race=self.race, user=self.alice)  # creator joins first
+        RaceResult.objects.create(
+            race=self.race, user=self.alice
+        )  # creator joins first
 
     async def open_socket(self, user):
         communicator = WebsocketCommunicator(
@@ -54,7 +56,9 @@ class RaceConsumerTests(TransactionTestCase):
             self.assertEqual((await ws.receive_json_from())["type"], "race_finished")
             await ws.disconnect()
 
-        result = await database_sync_to_async(RaceResult.objects.get)(race=self.race, user=self.alice)
+        result = await database_sync_to_async(RaceResult.objects.get)(
+            race=self.race, user=self.alice
+        )
         self.assertIsNotNone(result.finished_at)
         race = await database_sync_to_async(Race.objects.get)(pk=self.race.pk)
         self.assertEqual(race.status, Race.Status.FINISHED)
