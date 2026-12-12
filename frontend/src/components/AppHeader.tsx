@@ -15,8 +15,9 @@ export default function AppHeader() {
         margin: '0 auto',
       }}
     >
-      <nav>
+      <nav style={{ display: 'flex', gap: '1rem' }}>
         <Link to="/">Lobby</Link>
+        <Link to="/leaderboard">Leaderboard</Link>
       </nav>
       <span>
         <strong>{user?.username}</strong>{' '}

@@ -1,6 +1,8 @@
 import { useEffect } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
+import ErrorBoundary from './components/ErrorBoundary'
 import ProtectedRoute from './components/ProtectedRoute'
+import LeaderboardPage from './pages/LeaderboardPage'
 import LobbyPage from './pages/LobbyPage'
 import LoginPage from './pages/LoginPage'
 import RacePage from './pages/RacePage'
@@ -20,7 +22,15 @@ export default function App() {
       <Route path="/register" element={<RegisterPage />} />
       <Route element={<ProtectedRoute />}>
         <Route path="/" element={<LobbyPage />} />
-        <Route path="/race/:id" element={<RacePage />} />
+        <Route path="/leaderboard" element={<LeaderboardPage />} />
+        <Route
+          path="/race/:id"
+          element={
+            <ErrorBoundary>
+              <RacePage />
+            </ErrorBoundary>
+          }
+        />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
